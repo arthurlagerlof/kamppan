@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { site } from './src/content.js'
+import { location, site } from './src/content.js'
 
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -25,6 +25,11 @@ export default defineConfig({
         EXPERIENCE_TITLE: site.experienceTitle,
         GALLERY_PROMPT: site.galleryPrompt,
         VIDEO_LABEL: site.videoLabel,
+        LOCATION_TITLE: location.title,
+        LOCATION_ADDRESS: location.address,
+        LOCATION_COORDINATES: location.coordinates,
+        LOCATION_MAP_URL: location.mapUrl,
+        LOCATION_MAP_LABEL: location.mapLinkLabel,
       }
       return html.replace(/__([A-Z_]+)__/g, (placeholder, key) => {
         if (!Object.hasOwn(values, key)) throw new Error(`Unknown site content placeholder: ${placeholder}`)

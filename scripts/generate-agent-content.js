@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises'
-import { site } from '../src/content.js'
+import { location, site } from '../src/content.js'
 
 const siteUrl = site.url
 
@@ -16,6 +16,12 @@ The public page describes an outdoor concept and has a password-protected galler
 ## ${site.philosophyTitle}
 
 ${site.philosophyDescription ? `${site.philosophyDescription}\n\n` : ''}[${site.videoLabel}](/videos/swimming_makarla.mp4)
+
+## ${location.title}
+
+${location.address} (${location.coordinates})
+
+[${location.mapLinkLabel}](${location.mapUrl})
 
 ## ${site.experienceTitle}
 

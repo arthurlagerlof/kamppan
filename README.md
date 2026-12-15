@@ -11,6 +11,8 @@ npm run dev
 
 Run `npm run build` for a production build and `npm run preview` to preview it locally. The dev and build scripts generate the Markdown page, agent indexes, robots.txt, and sitemap from the shared site content. The sitemap lists the single public page, and robots.txt allows indexing and states the site's AI content preferences. Page metadata and the initial HTML use the same content. Netlify serves the home page as Markdown when requested; Vite's local preview does not run the Netlify edge function. Booking functionality is not configured.
 
+The location section embeds OpenStreetMap, which loads from OpenStreetMap's servers. Its address and coordinates are defined in `src/content.js`.
+
 ## Backend
 
 Create and activate a Python virtual environment, then install and start the API:

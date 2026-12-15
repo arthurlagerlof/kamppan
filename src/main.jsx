@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ArrowRight } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { site } from './content.js'
+import { location, site } from './content.js'
 import './styles.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -167,6 +167,28 @@ function App() {
             </div>
           </section>
         </div>
+
+        <section className="location" id="location" aria-labelledby="location-heading">
+          <div className="section-wrap location-inner">
+            <div className="location-copy">
+              <h2 id="location-heading">{location.title}</h2>
+              <p>{location.address}<br />{location.coordinates}</p>
+              <a className="text-link location-link" href={location.mapUrl} target="_blank" rel="noopener noreferrer">
+                {location.mapLinkLabel} <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+            <figure className="location-map">
+              <iframe
+                title={`Map of ${location.address}`}
+                src={location.embedUrl}
+                loading="lazy"
+              />
+              <figcaption>
+                Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
 
         <Gallery />
 

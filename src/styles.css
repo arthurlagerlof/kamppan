@@ -62,6 +62,18 @@ h1 em, h2 em { color: #b46e4d; font-weight: 400; }
 .story-link svg { transition: transform .25s; }
 .story-link:hover, .story-link:focus-visible { color: #794b39; border-color: currentColor; }
 .story-link:hover svg, .story-link:focus-visible svg { transform: translateX(5px); }
+.location { padding: 110px 0; color: #34372d; background: linear-gradient(#202e3930, #202e3930), var(--story-bg, #f7f2e9); }
+.location-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 8%; }
+.location h2 { margin: 0 0 30px; font-size: clamp(52px, 5vw, 75px); letter-spacing: -2px; line-height: 1.04; }
+.location-copy p { margin-bottom: 30px; color: #454f4d; font-size: 15px; line-height: 1.9; }
+.location-link { transition: color .25s, border-color .25s; }
+.location-link svg { transition: transform .25s; }
+.location-link:hover, .location-link:focus-visible { color: #794b39; border-color: currentColor; }
+.location-link:hover svg, .location-link:focus-visible svg { transform: translateX(5px); }
+.location-map { min-width: 0; margin: 0; }
+.location-map iframe { display: block; width: 100%; height: clamp(320px, 35vw, 480px); border: 0; background: #d4dfd3; box-shadow: 0 18px 45px #000000; }
+.location-map figcaption { margin-top: 10px; color: #454f4d; font-size: 11px; }
+.location-map figcaption a { text-decoration: underline; }
 .experience { position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-start; padding: 105px 0 120px; color: #f0f3f5; background: var(--experience-bg, #101d2c); }
 .experience-locked { align-items: center; }
 .gallery-centered { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -121,6 +133,10 @@ h1 em, h2 em { color: #b46e4d; font-weight: 400; }
   .story h2, .experience h2 { font-size: 54px; }
   .story-copy { padding-top: 20px; }
   .story-copy p { font-size: 15px; }
+  .location { padding: 85px 0; }
+  .location-inner { grid-template-columns: 1fr; gap: 35px; }
+  .location h2 { font-size: 54px; }
+  .location-map iframe { height: 320px; }
   .experience { padding: 85px 0; }
   .closing-inner { width: 58%; }
   .closing h1 { font-size: clamp(36px, 9vw, 47px); }
