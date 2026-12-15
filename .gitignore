@@ -5,4 +5,7 @@ __pycache__
 .pytest_cache
 public/index.md
 public/llms.txt
+public/llms-full.txt
+public/robots.txt
+public/sitemap.xml
 .env

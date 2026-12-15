@@ -4,13 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5eee2" />
-    <meta name="description" content="Kämppän is an invitation to slow down, settle in, and feel at home outdoors." />
+    <meta name="description" content="__SITE_DESCRIPTION__" />
+    <link rel="canonical" href="__SITE_URL__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="__SITE_NAME__" />
+    <meta property="og:title" content="__SITE_TITLE__" />
+    <meta property="og:description" content="__SITE_DESCRIPTION__" />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="__SITE_TITLE__" />
+    <meta name="twitter:description" content="__SITE_DESCRIPTION__" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown version" />
-    <title>Kämppän</title>
+    <link rel="describedby" href="/llms.txt" />
+    <title>__SITE_TITLE__</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main>
+        <section>
+          <h1>__HERO_TITLE__</h1>
+        </section>
+        <section>
+          <h2>__STORY_TITLE__</h2>
+          <a href="#the-experience">__EXPERIENCE_TITLE__</a>
+          <p><a href="/videos/swimming_makarla.mp4">__VIDEO_LABEL__</a></p>
+        </section>
+        <section id="the-experience">
+          <h2>__EXPERIENCE_TITLE__</h2>
+          <p>__GALLERY_PROMPT__</p>
+          <p>JavaScript is required to unlock the gallery.</p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

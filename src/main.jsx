@@ -157,10 +157,10 @@ function App() {
                 </div>
                 <div className="story-copy">
                   <p>{site.philosophyDescription}</p>
-                  <a className="text-link story-link" href="#the-experience">The experience <ArrowRight size={16} aria-hidden="true" /></a>
+                  <a className="text-link story-link" href="#the-experience">{site.experienceTitle} <ArrowRight size={16} aria-hidden="true" /></a>
                 </div>
               </div>
-              <video ref={storyVideo} className="story-video" controls muted preload="metadata" playsInline aria-label="Swimming at Makarla">
+              <video ref={storyVideo} className="story-video" controls muted preload="metadata" playsInline aria-label={site.videoLabel}>
                 <source src="/videos/swimming_makarla.mp4" type="video/mp4" />
                 Your browser does not support video playback.
               </video>
@@ -172,7 +172,7 @@ function App() {
 
       </main>
       <footer className="footer">
-        <div className="section-wrap footer-inner"><p>FOR THE WANDERERS, THE WONDERERS,<br />AND EVERYONE IN BETWEEN.</p></div>
+        <div className="section-wrap footer-inner"><p>{site.footerFirst}<br />{site.footerLast}</p></div>
         <div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} {site.name.toLocaleUpperCase()}</span></div>
       </footer>
     </div>
@@ -281,10 +281,10 @@ function Gallery() {
         {publicImages.map(({ src }) => <img key={src} src={src} alt="" decoding="async" />)}
       </div>
       <div className={`section-wrap${images === null ? ' gallery-centered' : ''}`}>
-        <h2 ref={heading} id="gallery-heading">The experience</h2>
+        <h2 ref={heading} id="gallery-heading">{site.experienceTitle}</h2>
         {images === null ? (
           <form ref={form} className="gallery-form" onSubmit={unlock}>
-            <p>Enter the shared password to see the gallery.</p>
+            <p>{site.galleryPrompt}</p>
             <label htmlFor="gallery-password">Gallery password</label>
             <input id="gallery-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={1024} />
             <button className="button button-dark" disabled={busy}>{busy ? 'Unlocking…' : 'Unlock gallery'} <ArrowRight size={16} /></button>
