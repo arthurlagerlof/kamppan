@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "agent-first": {
+      "commit": "6d35a142bd0bf26bcd286959161918ba285ecef4",
+      "computedHash": "9690570feca3283303419f73d88716f74157bb393c8203759fabc5903b7df5c0",
+      "skillPath": "skills/agent-first/SKILL.md",
+      "source": "aaroi/agent-first",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
