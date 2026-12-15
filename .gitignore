@@ -5,3 +5,4 @@ __pycache__
 .pytest_cache
 public/index.md
 public/llms.txt
+.env

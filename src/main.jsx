@@ -1,6 +1,6 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Menu, MoonStar, Sun, Trees, X } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { site } from './content.js'
@@ -8,44 +8,71 @@ import './styles.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const icons = { sun: Sun, trail: Compass, moon: MoonStar }
-
-function Logo({ light = false }) {
-  return (
-    <a className={`logo ${light ? 'logo-light' : ''}`} href="#top" aria-label={`${site.name} home`}>
-      <span className="logo-mark" aria-hidden="true"><Trees size={22} strokeWidth={1.35} /></span>
-      <span>{site.name}</span>
-    </a>
-  )
-}
-
-function Landscape() {
-  return (
-    <div className="landscape" aria-label="Abstract illustration of a sunset over a mountainous landscape" role="img">
-      <div className="landscape-grain" />
-      <div className="sun-disc" />
-      <div className="mountain mountain-back" />
-      <div className="mountain mountain-mid" />
-      <div className="mountain mountain-front" />
-      <div className="landscape-line landscape-line-one" />
-      <div className="landscape-line landscape-line-two" />
-      <div className="landscape-caption"><span>THE GREAT OUTDOORS</span><span>IS CALLING ✳</span></div>
-      <div className="scene-stamp" aria-hidden="true"><span>GOOD DAYS</span><Sun size={20} strokeWidth={1.2} /><span>OUTSIDE</span></div>
-    </div>
-  )
-}
+const publicImages = Object.keys(import.meta.glob('/public/images/*.{jpg,jpeg,png,webp,avif,gif}'))
+  .sort()
+  .map((path) => ({
+    src: path.replace(/^\/public/, ''),
+    alt: `Photo: ${path.split('/').pop().replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ')}`,
+  }))
 
 function App() {
   const root = useRef(null)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [heroStart, heroEnd] = site.heroTitle.split(' to ')
-  const [storyStart, storyEnd] = site.philosophyTitle.split(' More ')
-  const [closingStart, closingEnd] = site.closingTitle.split(' moments ')
+  const storyVideo = useRef(null)
+  const [storyStart, ...storyEnd] = site.philosophyTitle.split(' ')
+
+  useEffect(() => {
+    const video = storyVideo.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let observer
+
+    const updateObserver = () => {
+      observer?.disconnect()
+      if (motion.matches) {
+        video.pause()
+        return
+      }
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch((error) => {
+            if (error.name !== 'AbortError') console.warn('Could not autoplay the story video:', error)
+          })
+        } else {
+          video.pause()
+        }
+      })
+      observer.observe(video)
+    }
+
+    updateObserver()
+    motion.addEventListener('change', updateObserver)
+    return () => {
+      observer?.disconnect()
+      motion.removeEventListener('change', updateObserver)
+      video.pause()
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const context = gsap.context(() => {
       const motion = gsap.matchMedia()
       motion.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(root.current, {
+          '--sky-start': '#ad7458',
+          '--sky-middle': '#c59170',
+          '--sky-end': '#dbb395',
+          '--story-bg': '#f7f2e9',
+          '--experience-bg': '#454d5b',
+          '--footer-bg': '#303b47',
+        }, {
+          '--sky-start': '#283951',
+          '--sky-middle': '#465672',
+          '--sky-end': '#697b94',
+          '--story-bg': '#aebfca',
+          '--experience-bg': '#101d2c',
+          '--footer-bg': '#091521',
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true },
+        })
         gsap.from('.hero-reveal', {
           y: 24,
           opacity: 0,
@@ -65,95 +92,215 @@ function App() {
             scrollTrigger: { trigger: element, start: 'top 90%', once: true },
           })
         })
+        const sunset = gsap.timeline({
+          defaults: { duration: 2.5, ease: 'power1.inOut' },
+          scrollTrigger: { trigger: '.story-section', start: 'top 95%', end: () => ScrollTrigger.maxScroll(window), toggleActions: 'play none none reverse', invalidateOnRefresh: true },
+        })
+        sunset.to('.closing-sun', {
+          y: () => root.current.querySelector('.closing').offsetHeight * 0.8,
+        }, 0)
+        sunset.to('.story-background', {
+          top: '0%',
+        }, 0)
+        sunset.from('.story-intro, .story-copy', {
+          y: 30,
+          opacity: 0,
+          duration: 1.25,
+          ease: 'power2.out',
+          immediateRender: true,
+        }, 1.25)
+        sunset.from(storyVideo.current, {
+          y: 50,
+          opacity: 0,
+          duration: 1.25,
+          ease: 'power2.out',
+          immediateRender: true,
+        }, 1.25)
+        gsap.to('.closing-mountain-back', {
+          y: () => root.current.querySelector('.closing').offsetHeight * 0.43 * 0.24,
+          scrollTrigger: { trigger: '.closing', start: 'top top', end: 'bottom top', scrub: 1.2, invalidateOnRefresh: true },
+        })
+        gsap.to('.closing-mountain-mid', {
+          y: () => root.current.querySelector('.closing').offsetHeight * 0.32 * 0.38,
+          scrollTrigger: { trigger: '.closing', start: 'top top', end: 'bottom top', scrub: 1, invalidateOnRefresh: true },
+        })
+        gsap.to('.closing-mountain-front', {
+          y: () => root.current.querySelector('.closing').offsetHeight * 0.21 * 0.58,
+          scrollTrigger: { trigger: '.closing', start: 'top top', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true },
+        })
       })
       return () => motion.revert()
     }, root)
     return () => context.revert()
   }, [])
 
-  const closeMenu = () => setMenuOpen(false)
-
   return (
     <div ref={root} id="top">
-      <header className="site-header">
-        <div className="header-inner">
-          <Logo />
-          <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-          <nav id="main-nav" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">
-            <a href="#our-story" onClick={closeMenu}>Our story</a>
-            <a href="#the-experience" onClick={closeMenu}>The experience</a>
-            <a className="nav-cta" href="#come-away" onClick={closeMenu}>Come away <ArrowUpRight size={15} /></a>
-          </nav>
-        </div>
-      </header>
-
       <main>
-        <section className="hero section-wrap" aria-labelledby="hero-heading">
-          <div className="hero-copy">
-            <p className="eyebrow hero-reveal"><span className="eyebrow-line" /> A DIFFERENT KIND OF EVERYDAY</p>
-            <h1 id="hero-heading" className="hero-reveal">{heroStart}<br />to <em>{heroEnd}</em></h1>
-            <p className="hero-description hero-reveal">{site.heroDescription}</p>
-            <div className="hero-actions hero-reveal">
-              <a className="button button-dark" href="#the-experience">Explore the experience <ArrowUpRight size={17} /></a>
-              <span className="hero-note">TAKE THE SCENIC ROUTE <span>↗</span></span>
+        <div className="intro-landscape">
+          <span className="closing-sun" aria-hidden="true" />
+          <span className="closing-mountain closing-mountain-back" aria-hidden="true" />
+          <span className="closing-mountain closing-mountain-mid" aria-hidden="true" />
+          <span className="closing-mountain closing-mountain-front" aria-hidden="true" />
+          <section className="closing" id="come-away" aria-labelledby="come-away-heading">
+            <div className="closing-inner scroll-reveal">
+              <h1 id="come-away-heading">{site.heroTitle}</h1>
             </div>
-          </div>
-          <div className="hero-art"><Landscape /><span className="art-side-note">A LITTLE SPACE TO JUST BE · EST. FOR THE WANDERERS</span></div>
-          <a className="scroll-cue hero-reveal" href="#our-story"><span><ArrowDown size={16} /></span> SCROLL TO UNWIND</a>
-          <span className="hero-index">01 / 03</span>
-        </section>
+          </section>
 
-        <section className="story-section" id="our-story">
-          <div className="ticker" aria-hidden="true"><div>LESS SCREEN TIME <span>✳</span> MORE GREEN TIME <span>✳</span> GOOD DAYS OUTSIDE <span>✳</span> LESS SCREEN TIME <span>✳</span> MORE GREEN TIME <span>✳</span> GOOD DAYS OUTSIDE <span>✳</span></div></div>
-          <div className="story section-wrap">
-            <div className="story-intro scroll-reveal">
-              <p className="eyebrow"><span className="eyebrow-line" /> A NOTE FROM US</p>
-              <h2>{storyStart}<br /><em>More {storyEnd}</em></h2>
+          <section className="story-section" id="our-story">
+            <div className="story-background" aria-hidden="true" />
+            <div className="story section-wrap">
+              <div>
+                <div className="story-intro">
+                  <h2>{storyStart}<br /><em>{storyEnd.join(' ')}</em></h2>
+                </div>
+                <div className="story-copy">
+                  <p>{site.philosophyDescription}</p>
+                  <a className="text-link story-link" href="#the-experience">The experience <ArrowRight size={16} aria-hidden="true" /></a>
+                </div>
+              </div>
+              <video ref={storyVideo} className="story-video" controls muted preload="metadata" playsInline aria-label="Swimming at Makarla">
+                <source src="/videos/swimming_makarla.mp4" type="video/mp4" />
+                Your browser does not support video playback.
+              </video>
             </div>
-            <div className="story-copy scroll-reveal">
-              <span className="asterisk">✳</span>
-              <p>{site.philosophyDescription}</p>
-              <a className="text-link" href="#the-experience">A FEELING WORTH FINDING <ArrowRight size={16} /></a>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section className="experience" id="the-experience">
-          <div className="section-wrap">
-            <div className="experience-heading scroll-reveal">
-              <div><p className="eyebrow"><span className="eyebrow-line" /> THE SIMPLE THINGS</p><h2>Made for <em>being.</em></h2></div>
-              <p>Nothing on the agenda.<br />Everything to look forward to.</p>
-            </div>
-            <div className="experience-grid">
-              {site.experiences.map((item) => {
-                const Icon = icons[item.icon]
-                return <article className="experience-card scroll-reveal" key={item.number}>
-                  <div className="card-top"><span>{item.number} / 03</span><Icon size={28} strokeWidth={1.1} /></div>
-                  <div><h3>{item.title}</h3><p>{item.description}</p></div>
-                  <span className="card-arrow"><ArrowUpRight size={17} /></span>
-                </article>
-              })}
-            </div>
-          </div>
-        </section>
+        <Gallery />
 
-        <section className="closing" id="come-away">
-          <div className="closing-inner scroll-reveal">
-            <p className="eyebrow">A LITTLE REMINDER FOR YOU</p>
-            <h2>{closingStart}<br /><em>moments {closingEnd}</em></h2>
-            <p>{site.closingDescription}</p>
-            <a href="#top" className="button button-light">Back to the beginning <ArrowUpRight size={17} /></a>
-          </div>
-          <span className="closing-orbit orbit-one" aria-hidden="true" /><span className="closing-orbit orbit-two" aria-hidden="true" />
-        </section>
       </main>
       <footer className="footer">
-        <div className="section-wrap footer-inner"><Logo light /><p>FOR THE WANDERERS, THE WONDERERS,<br />AND EVERYONE IN BETWEEN.</p><a href="#top">BACK TO TOP ↑</a></div>
-        <div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} {site.name.toLocaleUpperCase()}</span><span>MADE FOR SLOWER DAYS ✳</span></div>
+        <div className="section-wrap footer-inner"><p>FOR THE WANDERERS, THE WONDERERS,<br />AND EVERYONE IN BETWEEN.</p></div>
+        <div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} {site.name.toLocaleUpperCase()}</span></div>
       </footer>
     </div>
+  )
+}
+
+function Gallery() {
+  const [password, setPassword] = useState('')
+  const [images, setImages] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const section = useRef(null)
+  const heading = useRef(null)
+  const form = useRef(null)
+  const unlockOrigin = useRef(null)
+
+  async function loadImages(animate = false) {
+    const response = await fetch('/api/gallery/images')
+    if (response.status === 401 && !animate) return
+    if (!response.ok) throw new Error('The gallery could not be loaded. Please try again later.')
+    const result = await response.json()
+    if (animate) {
+      const title = heading.current.getBoundingClientRect()
+      const lockForm = form.current.getBoundingClientRect()
+      unlockOrigin.current = {
+        title: { left: title.left, top: title.top },
+        x: lockForm.left + lockForm.width / 2,
+        y: lockForm.top + lockForm.height / 2,
+      }
+    }
+    setImages(result.images)
+  }
+
+  React.useEffect(() => {
+    loadImages().catch((err) => setError(err.message))
+  }, [])
+
+  useLayoutEffect(() => {
+    ScrollTrigger.refresh()
+    const origin = unlockOrigin.current
+    unlockOrigin.current = null
+    if (!origin || images === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const context = gsap.context(() => {
+      const title = heading.current
+      const titleRect = title.getBoundingClientRect()
+      const frames = gsap.utils.toArray('.gallery-frame', section.current)
+      const positions = frames.map((frame, index) => {
+        const rect = frame.getBoundingClientRect()
+        const angle = (index / Math.max(frames.length, 1)) * Math.PI * 2 - Math.PI / 2
+        const distance = Math.hypot(window.innerWidth, window.innerHeight) * (0.2 + 1.05 * index / Math.max(frames.length - 1, 1))
+        return {
+          x: origin.x - (rect.left + rect.width / 2),
+          y: origin.y - (rect.top + rect.height / 2),
+          spreadX: Math.cos(angle) * distance,
+          spreadY: Math.sin(angle) * distance,
+          rotation: (index % 2 ? 1 : -1) * (8 + (index % 4) * 4),
+        }
+      })
+      const timeline = gsap.timeline()
+      timeline.from(title, { x: origin.title.left - titleRect.left, y: origin.title.top - titleRect.top, duration: 1.6, ease: 'power2.inOut', clearProps: 'transform' }, 0)
+      timeline.set(frames, { x: (i) => positions[i].x, y: (i) => positions[i].y, scale: 0.18, opacity: 0 }, 0)
+      timeline.to(frames, { x: (i) => positions[i].x + positions[i].spreadX, y: (i) => positions[i].y + positions[i].spreadY, rotation: (i) => positions[i].rotation, scale: 0.7, opacity: 1, duration: 0.7, ease: 'power2.out' }, 0)
+      timeline.to(frames, { x: 0, y: 0, rotation: 0, scale: 1, duration: 1, ease: 'power2.inOut', clearProps: 'transform,opacity' }, 0.7)
+    }, section)
+    return () => context.revert()
+  }, [images])
+
+  async function unlock(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      const response = await fetch('/api/gallery/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      if (!response.ok) {
+        const messages = { 401: 'Incorrect password.', 429: 'Too many attempts. Please try again in a minute.' }
+        throw new Error(messages[response.status] || 'The gallery is unavailable. Please try again later.')
+      }
+      setPassword('')
+      await loadImages(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function lock() {
+    try {
+      const response = await fetch('/api/gallery/session', { method: 'DELETE' })
+      if (!response.ok) throw new Error('Could not lock the gallery. Please try again.')
+      setImages(null)
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <section ref={section} className={`experience${images === null ? ' experience-locked' : ''}`} id="the-experience" aria-labelledby="gallery-heading">
+      <div className="gallery-preload" aria-hidden="true">
+        {publicImages.map(({ src }) => <img key={src} src={src} alt="" decoding="async" />)}
+      </div>
+      <div className={`section-wrap${images === null ? ' gallery-centered' : ''}`}>
+        <h2 ref={heading} id="gallery-heading">The experience</h2>
+        {images === null ? (
+          <form ref={form} className="gallery-form" onSubmit={unlock}>
+            <p>Enter the shared password to see the gallery.</p>
+            <label htmlFor="gallery-password">Gallery password</label>
+            <input id="gallery-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={1024} />
+            <button className="button button-dark" disabled={busy}>{busy ? 'Unlocking…' : 'Unlock gallery'} <ArrowRight size={16} /></button>
+          </form>
+        ) : (
+          <>
+            <div className="gallery-toolbar"><p>{images.length || publicImages.length ? 'A glimpse of the good days.' : 'No images in the gallery yet.'}</p><button className="text-link gallery-lock" type="button" onClick={lock}>LOCK GALLERY</button></div>
+            <div className="gallery-grid">
+              {publicImages.map(({ src, alt }) => <div className="gallery-frame" key={src}><img src={src} alt={alt} /></div>)}
+              {images.map(({ id, delivery_type }, index) => <div className="gallery-frame" key={`${delivery_type}-${id}`}><img src={`/api/gallery/images/${id}?delivery_type=${delivery_type}`} alt={`Gallery image ${index + 1}`} loading="lazy" /></div>)}
+            </div>
+          </>
+        )}
+        {error && <p className="gallery-error" role="alert">{error}</p>}
+      </div>
+    </section>
   )
 }
 

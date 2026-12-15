@@ -28,3 +28,22 @@ To run the backend test:
 python -m pip install -r backend/requirements-dev.txt
 python -m pytest backend/tests
 ```
+
+## Protected gallery
+
+The gallery is in the home page's experience section and displays images from `public/images/` alongside Cloudinary images with `authenticated` or `upload` delivery whose public IDs start with the configured prefix. Local public images are preloaded and **accessible without the gallery password**, even while the gallery is locked. **Public `upload` images remain accessible through their Cloudinary URLs without the gallery password.** Use authenticated delivery if the images need to be private, and test old URLs in a private browser; previously public URLs and caches may need invalidation.
+
+For local development, create `backend/.env` (do not commit it):
+
+```env
+CLOUDINARY_URL=cloudinary://your_api_key:your_api_secret@your_cloud_name
+GALLERY_PASSWORD=replace_with_a_long_random_shared_password
+CLOUDINARY_GALLERY_PREFIX=images
+GALLERY_INSECURE_LOCAL_COOKIE=1
+```
+
+The prefix is a Cloudinary **public ID prefix**, not necessarily a Media Library folder. For example, `gallery` includes `gallery/photo`, not `gallery2/photo`. Set `CLOUDINARY_GALLERY_PREFIX=` to an explicitly empty value for root-level public IDs such as `photo`; this excludes IDs containing `/`. A missing prefix variable is an error. Configure these values in Render's Environment settings in production, except `GALLERY_INSECURE_LOCAL_COOKIE`, which must be omitted. Never put secrets in Vite environment variables. The API reads `backend/.env` locally and actual environment variables take precedence.
+
+Run the backend on port 8000 and `npm run dev`; Vite proxies `/api` to the backend. In production, serve the SPA and proxy `/api` to FastAPI on the **same HTTPS origin**. The default Render backend service does not provide that frontend proxy automatically. The gallery requires both services to be reachable at that shared origin.
+
+The backend fetches images and sends the bytes to the browser; it never exposes signed Cloudinary URLs. Authorized visitors can still save or share images. Login throttling is in-memory and per process, so production deployments should add shared rate limiting at the edge, especially when using multiple instances. Cloudinary Admin API calls are made for gallery listing and each image; usage and bandwidth limits apply.

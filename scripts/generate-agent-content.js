@@ -1,29 +1,19 @@
 import { writeFile } from 'node:fs/promises'
 import { site } from '../src/content.js'
 
-const sections = site.experiences
-  .map(({ title, description }) => `### ${title}\n\n${description}`)
-  .join('\n\n')
-
 const markdown = `# ${site.name}
 
 ${site.description}
 
 ## ${site.heroTitle}
 
-${site.heroDescription}
-
 ## ${site.philosophyTitle}
 
 ${site.philosophyDescription}
 
-## The simple things
+## The experience
 
-${sections}
-
-## ${site.closingTitle}
-
-${site.closingDescription}
+The gallery is password-protected and available in the experience section.
 `
 
 const index = `# ${site.name}
